@@ -1,0 +1,47 @@
+{
+  "input_rows": 147928,
+  "after_season_type": 147928,
+  "after_play_type_run_pass": 105288,
+  "after_drop_kneel_spike": 105288,
+  "after_drop_two_point": 104878,
+  "after_drop_aborted": 104579,
+  "after_drop_null_presnap": 104579,
+  "after_valid_scrimmage_state": 104579,
+  "final_rows": 104579,
+  "pass_plays": 60177,
+  "run_plays": 44402,
+  "pass_rate": 0.5754214517254899,
+  "by_season": [
+    {
+      "season": 2023,
+      "plays": 35378,
+      "pass_plays": 20643,
+      "run_plays": 14735,
+      "pass_rate": 0.5834982192322913
+    },
+    {
+      "season": 2024,
+      "plays": 34788,
+      "pass_plays": 19895,
+      "run_plays": 14893,
+      "pass_rate": 0.5718926066459699
+    },
+    {
+      "season": 2025,
+      "plays": 34413,
+      "pass_plays": 19639,
+      "run_plays": 14774,
+      "pass_rate": 0.5706854967599454
+    }
+  ],
+  "seasons": [
+    2023,
+    2024,
+    2025
+  ],
+  "raw_rows_by_season": {
+    "2023": 49665,
+    "2024": 49492,
+    "2025": 48771
+  }
+}

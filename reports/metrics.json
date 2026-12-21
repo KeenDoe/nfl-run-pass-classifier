@@ -1,0 +1,323 @@
+{
+  "generated_at_utc": "2026-12-21T00:17:40.897316+00:00",
+  "data_source": "nflverse play-by-play parquet releases",
+  "seasons": [
+    2023,
+    2024,
+    2025
+  ],
+  "train_seasons": [
+    2023,
+    2024
+  ],
+  "test_season": 2025,
+  "split": "time_based_train_earlier_test_latest",
+  "n_train": 70166,
+  "n_test": 34413,
+  "train_pass_rate": 0.5777442065957872,
+  "test_pass_rate": 0.5706854967599454,
+  "filtering": {
+    "input_rows": 147928,
+    "after_season_type": 147928,
+    "after_play_type_run_pass": 105288,
+    "after_drop_kneel_spike": 105288,
+    "after_drop_two_point": 104878,
+    "after_drop_aborted": 104579,
+    "after_drop_null_presnap": 104579,
+    "after_valid_scrimmage_state": 104579,
+    "final_rows": 104579,
+    "pass_plays": 60177,
+    "run_plays": 44402,
+    "pass_rate": 0.5754214517254899,
+    "by_season": [
+      {
+        "season": 2023,
+        "plays": 35378,
+        "pass_plays": 20643,
+        "run_plays": 14735,
+        "pass_rate": 0.5834982192322913
+      },
+      {
+        "season": 2024,
+        "plays": 34788,
+        "pass_plays": 19895,
+        "run_plays": 14893,
+        "pass_rate": 0.5718926066459699
+      },
+      {
+        "season": 2025,
+        "plays": 34413,
+        "pass_plays": 19639,
+        "run_plays": 14774,
+        "pass_rate": 0.5706854967599454
+      }
+    ],
+    "seasons": [
+      2023,
+      2024,
+      2025
+    ],
+    "raw_rows_by_season": {
+      "2023": 49665,
+      "2024": 49492,
+      "2025": 48771
+    }
+  },
+  "features": [
+    "down",
+    "ydstogo",
+    "yardline_100",
+    "qtr",
+    "half_seconds_remaining",
+    "game_seconds_remaining",
+    "score_differential",
+    "posteam_timeouts_remaining",
+    "defteam_timeouts_remaining",
+    "shotgun",
+    "no_huddle",
+    "goal_to_go",
+    "is_red_zone",
+    "is_two_minute_warning",
+    "score_diff_per_minute",
+    "posteam_type"
+  ],
+  "hgb_tuning": {
+    "tune_train_season": 2023,
+    "tune_val_season": 2024,
+    "best_params": {
+      "learning_rate": 0.05,
+      "max_depth": 7,
+      "max_leaf_nodes": 31,
+      "min_samples_leaf": 80,
+      "l2_regularization": 0.1,
+      "max_iter": 220
+    },
+    "n_trials": 36,
+    "best_val_roc_auc": 0.7868773762852572
+  },
+  "models": {
+    "majority_baseline": {
+      "accuracy": 0.5706854967599454,
+      "roc_auc": 0.5,
+      "log_loss": 0.6832227171346712,
+      "brier_score": 0.2450533859323464,
+      "confusion_matrix": {
+        "labels": [
+          "run",
+          "pass"
+        ],
+        "matrix": [
+          [
+            0,
+            14774
+          ],
+          [
+            0,
+            19639
+          ]
+        ],
+        "tn": 0,
+        "fp": 14774,
+        "fn": 0,
+        "tp": 19639
+      },
+      "n": 34413,
+      "threshold": 0.5,
+      "model": "majority_baseline"
+    },
+    "logistic_regression": {
+      "accuracy": 0.7141487228663587,
+      "roc_auc": 0.7639594956323216,
+      "log_loss": 0.5778979406776692,
+      "brier_score": 0.19514826605537042,
+      "confusion_matrix": {
+        "labels": [
+          "run",
+          "pass"
+        ],
+        "matrix": [
+          [
+            8647,
+            6127
+          ],
+          [
+            3710,
+            15929
+          ]
+        ],
+        "tn": 8647,
+        "fp": 6127,
+        "fn": 3710,
+        "tp": 15929
+      },
+      "n": 34413,
+      "threshold": 0.5,
+      "model": "logistic_regression"
+    },
+    "random_forest": {
+      "accuracy": 0.7237962397931015,
+      "roc_auc": 0.7922035708529757,
+      "log_loss": 0.544645386644987,
+      "brier_score": 0.18314276062444668,
+      "confusion_matrix": {
+        "labels": [
+          "run",
+          "pass"
+        ],
+        "matrix": [
+          [
+            9625,
+            5149
+          ],
+          [
+            4356,
+            15283
+          ]
+        ],
+        "tn": 9625,
+        "fp": 5149,
+        "fn": 4356,
+        "tp": 15283
+      },
+      "n": 34413,
+      "threshold": 0.5,
+      "model": "random_forest"
+    },
+    "hist_gradient_boosting": {
+      "accuracy": 0.7256560020922326,
+      "roc_auc": 0.795291901177152,
+      "log_loss": 0.5411000475388127,
+      "brier_score": 0.1818671833328594,
+      "confusion_matrix": {
+        "labels": [
+          "run",
+          "pass"
+        ],
+        "matrix": [
+          [
+            9920,
+            4854
+          ],
+          [
+            4587,
+            15052
+          ]
+        ],
+        "tn": 9920,
+        "fp": 4854,
+        "fn": 4587,
+        "tp": 15052
+      },
+      "n": 34413,
+      "threshold": 0.5,
+      "model": "hist_gradient_boosting"
+    }
+  },
+  "best_model": "hist_gradient_boosting",
+  "best_model_label": "HistGradientBoosting",
+  "feature_importance": [
+    {
+      "feature": "shotgun",
+      "importance_mean": 0.09924196385340213,
+      "importance_std": 0.0014258229736268653
+    },
+    {
+      "feature": "down",
+      "importance_mean": 0.0603375768739875,
+      "importance_std": 0.0008973030702822766
+    },
+    {
+      "feature": "ydstogo",
+      "importance_mean": 0.05531927166118726,
+      "importance_std": 0.001220195760612355
+    },
+    {
+      "feature": "score_diff_per_minute",
+      "importance_mean": 0.028653316206863885,
+      "importance_std": 0.0010413942790222044
+    },
+    {
+      "feature": "half_seconds_remaining",
+      "importance_mean": 0.011377317438089826,
+      "importance_std": 0.0004976719742755861
+    },
+    {
+      "feature": "yardline_100",
+      "importance_mean": 0.010545447836150051,
+      "importance_std": 0.000768342984972032
+    },
+    {
+      "feature": "game_seconds_remaining",
+      "importance_mean": 0.003410855444289207,
+      "importance_std": 0.00048820766024690315
+    },
+    {
+      "feature": "score_differential",
+      "importance_mean": 0.0018707201417838826,
+      "importance_std": 6.803282261452094e-05
+    },
+    {
+      "feature": "goal_to_go",
+      "importance_mean": 0.0007872753326141624,
+      "importance_std": 5.3078896810002496e-05
+    },
+    {
+      "feature": "no_huddle",
+      "importance_mean": 0.0007538831595972212,
+      "importance_std": 7.187767065727218e-05
+    },
+    {
+      "feature": "posteam_timeouts_remaining",
+      "importance_mean": 0.0006880651354623513,
+      "importance_std": 0.0001326992985959354
+    },
+    {
+      "feature": "defteam_timeouts_remaining",
+      "importance_mean": 0.000157427537334609,
+      "importance_std": 8.369635593247543e-05
+    },
+    {
+      "feature": "posteam_type",
+      "importance_mean": 8.172787013260852e-05,
+      "importance_std": 6.841087186653133e-05
+    },
+    {
+      "feature": "is_red_zone",
+      "importance_mean": 0.0,
+      "importance_std": 0.0
+    },
+    {
+      "feature": "is_two_minute_warning",
+      "importance_mean": 0.0,
+      "importance_std": 0.0
+    },
+    {
+      "feature": "qtr",
+      "importance_mean": -5.4873125405890955e-06,
+      "importance_std": 7.808526753768647e-06
+    }
+  ],
+  "heatmap_defaults": {
+    "down": 2.0,
+    "ydstogo": 10.0,
+    "yardline_100": 54.0,
+    "qtr": 3.0,
+    "half_seconds_remaining": 825.0,
+    "game_seconds_remaining": 1800.0,
+    "score_differential": 0.0,
+    "posteam_timeouts_remaining": 3.0,
+    "defteam_timeouts_remaining": 3.0,
+    "shotgun": 1,
+    "no_huddle": 0,
+    "goal_to_go": 0,
+    "is_red_zone": 0,
+    "is_two_minute_warning": 0,
+    "score_diff_per_minute": 0.0,
+    "posteam_type": "home"
+  },
+  "notes": {
+    "label": "is_pass = 1 when play_type == 'pass'",
+    "scrambles": "QB scrambles are labeled as runs, matching nflverse play_type",
+    "demo_model": "logistic_regression"
+  }
+}

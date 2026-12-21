@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NFL Run vs Pass · Pre-Snap Classifier</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23070b14'/><circle cx='16' cy='16' r='9' fill='none' stroke='%2322d3ee' stroke-width='3'/><path d='M16 7v18' stroke='%23f472b6' stroke-width='3'/></svg>" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <div class="kicker">nflverse · pre-snap model</div>
+      <h1>NFL Run vs. Pass Classifier</h1>
+      <p class="lede">
+        Adjust the situation before the snap. The page scores a logistic regression trained on
+        real nflverse play-by-play data and shows which factors push the call toward pass or run.
+      </p>
+    </header>
+
+    <p id="boot-error" class="note" hidden>Model data failed to load. Serve this folder over HTTP or keep model_bundle.js next to index.html.</p>
+
+    <section class="grid">
+      <article class="card">
+        <h2>Pre-snap situation</h2>
+        <div class="controls">
+          <div class="field">
+            <div class="row-between"><label for="down">Down</label><span class="value-chip" id="down-value">3</span></div>
+            <input id="down" type="range" min="1" max="4" step="1" />
+          </div>
+          <div class="field">
+            <div class="row-between"><label for="ydstogo">Yards to go</label><span class="value-chip" id="ydstogo-value">7</span></div>
+            <input id="ydstogo" type="range" min="1" max="20" step="1" />
+          </div>
+          <div class="field full">
+            <div class="row-between"><label for="yardline_100">Field position</label><span class="value-chip" id="yardline_100-value">Opp 45</span></div>
+            <input id="yardline_100" type="range" min="1" max="99" step="1" />
+          </div>
+          <div class="field">
+            <label for="qtr">Quarter</label>
+            <select id="qtr">
+              <option value="1">1st</option>
+              <option value="2">2nd</option>
+              <option value="3">3rd</option>
+              <option value="4" selected>4th</option>
+              <option value="5">OT</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="posteam_type">Possession</label>
+            <select id="posteam_type">
+              <option value="home" selected>Home offense</option>
+              <option value="away">Away offense</option>
+            </select>
+          </div>
+          <div class="field">
+            <div class="row-between"><label for="quarter_minutes">Minutes left in quarter</label><span class="value-chip" id="quarter_minutes-value">2</span></div>
+            <input id="quarter_minutes" type="range" min="0" max="15" step="1" />
+          </div>
+          <div class="field">
+            <div class="row-between"><label for="quarter_seconds">Seconds</label><span class="value-chip" id="quarter_seconds-value">00</span></div>
+            <input id="quarter_seconds" type="range" min="0" max="59" step="1" />
+          </div>
+          <div class="field full">
+            <div class="row-between"><label for="score_differential">Score differential (offense − defense)</label><span class="value-chip" id="score_differential-value">-3</span></div>
+            <input id="score_differential" type="range" min="-28" max="28" step="1" />
+          </div>
+          <div class="field">
+            <div class="row-between"><label for="posteam_timeouts_remaining">Offense timeouts</label><span class="value-chip" id="posteam_timeouts_remaining-value">2</span></div>
+            <input id="posteam_timeouts_remaining" type="range" min="0" max="3" step="1" />
+          </div>
+          <div class="field">
+            <div class="row-between"><label for="defteam_timeouts_remaining">Defense timeouts</label><span class="value-chip" id="defteam_timeouts_remaining-value">3</span></div>
+            <input id="defteam_timeouts_remaining" type="range" min="0" max="3" step="1" />
+          </div>
+          <div class="field full">
+            <div class="label">Formation</div>
+            <div class="toggles">
+              <button class="toggle" id="shotgun" type="button" aria-pressed="true">Shotgun</button>
+              <button class="toggle" id="no_huddle" type="button" aria-pressed="false">No-huddle</button>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="card">
+        <h2>Live prediction</h2>
+        <div class="prob-block">
+          <div class="call pass" id="call-wrap">
+            <span>Predicted call</span>
+            <strong id="call-label">PASS</strong>
+          </div>
+          <div class="bar" aria-hidden="true">
+            <div class="run" id="run-bar" style="width:40%"></div>
+            <div class="pass" id="pass-bar" style="width:60%"></div>
+          </div>
+          <div class="probs">
+            <span id="run-pct">Run 40.0%</span>
+            <span id="pass-pct">Pass 60.0%</span>
+          </div>
+          <p class="note" id="clock-readout"></p>
+          <p class="note" id="flag-readout"></p>
+          <h2>Top factors for this play</h2>
+          <div class="factors" id="factor-list"></div>
+          <p class="note">Contributions are logistic-regression weights times the scaled feature value. Positive values push toward pass.</p>
+        </div>
+      </article>
+    </section>
+
+    <section class="metrics">
+      <div class="metric"><div class="k">Held-out season</div><div class="v" id="metric-season">—</div></div>
+      <div class="metric"><div class="k">Test plays</div><div class="v" id="metric-n">—</div></div>
+      <div class="metric"><div class="k">Best accuracy</div><div class="v" id="metric-acc">—</div></div>
+      <div class="metric"><div class="k">Best ROC-AUC</div><div class="v" id="metric-auc">—</div></div>
+    </section>
+
+    <article class="card">
+      <h2>Held-out test metrics</h2>
+      <p class="note">
+        Best model: <span id="best-model-name">—</span>.
+        Split: <span id="season-list">—</span>.
+        Train plays: <span id="train-count">—</span>.
+        Test plays: <span id="test-count">—</span>.
+        The interactive demo uses the exported logistic regression so the browser can reproduce the Python probabilities exactly.
+      </p>
+      <div class="table-wrap">
+        <table class="metrics-table">
+          <thead>
+            <tr>
+              <th>Model</th>
+              <th>Acc</th>
+              <th>AUC</th>
+              <th>LogLoss</th>
+              <th>Brier</th>
+            </tr>
+          </thead>
+          <tbody id="metrics-body"></tbody>
+        </table>
+      </div>
+    </article>
+
+    <section class="charts" style="margin-top:16px">
+      <article class="card">
+        <h2>ROC curves</h2>
+        <img src="figures/roc_curves.png" alt="ROC curves comparing all models on the held-out season" />
+      </article>
+      <article class="card">
+        <h2>Confusion matrix</h2>
+        <img src="figures/confusion_matrix.png" alt="Confusion matrix for the best model on the held-out season" />
+      </article>
+      <article class="card">
+        <h2>Feature importance</h2>
+        <img src="figures/feature_importance.png" alt="Permutation importance of pre-snap features" />
+      </article>
+      <article class="card">
+        <h2>Pass probability heatmap</h2>
+        <img src="figures/pass_prob_heatmap.png" alt="Predicted pass probability by down and yards to go" />
+      </article>
+    </section>
+
+    <footer>
+      Data: nflverse play-by-play. Features are strictly pre-snap. Train on earlier seasons, evaluate on the latest held-out season.
+      QB scrambles stay labeled as runs, matching nflverse <code>play_type</code>.
+    </footer>
+  </div>
+  <script src="model_bundle.js"></script>
+  <script src="predict.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
