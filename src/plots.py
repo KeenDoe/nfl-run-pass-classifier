@@ -37,6 +37,13 @@ MODEL_LABELS = {
 }
 
 
+def contrast_text_color(rgba) -> str:
+    """Pick dark or light label text from the cell background luminance."""
+    red, green, blue = rgba[:3]
+    luminance = 0.2126 * red + 0.7152 * green + 0.0722 * blue
+    return "#101826" if luminance >= 0.62 else "#f8fbff"
+
+
 def apply_dark_style() -> None:
     plt.rcParams.update(
         {
@@ -112,7 +119,7 @@ def plot_confusion_matrix(cm: list[list[int]], model_label: str, path: Path | No
                 f"{value:,}\n{pct:.1f}%",
                 ha="center",
                 va="center",
-                color="white",
+                color=contrast_text_color(image.cmap(image.norm(value))),
                 fontsize=13,
                 fontweight="bold",
             )
@@ -206,8 +213,9 @@ def plot_pass_prob_heatmap(
                 f"{grid[i, j]:.2f}",
                 ha="center",
                 va="center",
-                color="white" if grid[i, j] > 0.45 else "#dbeafe",
+                color=contrast_text_color(image.cmap(image.norm(grid[i, j]))),
                 fontsize=8,
+                fontweight="bold",
             )
     cbar = fig.colorbar(image, ax=ax, fraction=0.046, pad=0.04)
     cbar.set_label("P(pass)", color=TEXT)
